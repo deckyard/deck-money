@@ -11,6 +11,8 @@ Multiplying, dividing and exchanging round to whole minor units in the mode
 the caller names; `allocate` splits an amount without losing or creating a
 cent; amounts of different currencies never mix.
 
+This deck is part of [Deckyard](https://github.com/deckyard), community decks for [Jennifer](https://jennifer-lang.dev/).
+
 **[Documentation](https://deckyard.github.io/deck-money/)**
 
 ## Install
@@ -38,7 +40,7 @@ for (def part in money.allocate($gross, ["1", "1", "1"])) {
 
 ## Requirements
 
-Jennifer 0.28.0 or newer, `jennifer` or `jennifer-tiny`. No capabilities:
+Jennifer 0.29.0 or newer, `jennifer` or `jennifer-tiny`. No capabilities:
 the deck is pure computation.
 
 ## Development
