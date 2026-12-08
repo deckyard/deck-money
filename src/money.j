@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: LGPL-3.0-only
 # SPDX-FileCopyrightText: Copyright (C) 2026 mplx <mplx@jennifer-lang.dev>
-# pragma-jennifer-version: >=0.28.0
+# pragma-jennifer-version: >=0.29.0
 
 /**
  * Exact currency amounts.
@@ -149,7 +149,7 @@ func units(d as decimal.Decimal) {
 
 # One minor unit of a currency with `places` digits, at that scale: 0.01.
 func unit(places as int) {
-    return decimal.div(1, decimal.pow(10, $places), $places);
+    return decimal.divRound(1, decimal.pow(10, $places), $places);
 }
 
 func plus(x as int, y as int) {
@@ -167,7 +167,7 @@ func plus(x as int, y as int) {
  * @example
  *   money.fromMinor(1234, "EUR");   # 12.34 EUR
  */
-export func fromMinor(amount as int, code as string) {
+export func fromMinor(amount as int, code as string) as Money {
     placesOf($code);
     return Money{amount: $amount, currency: $code};
 }
@@ -179,7 +179,7 @@ export func fromMinor(amount as int, code as string) {
  * @return {Money} zero
  * @throws {Error} on an unknown currency
  */
-export func zero(code as string) {
+export func zero(code as string) as Money {
     return fromMinor(0, $code);
 }
 
@@ -189,7 +189,7 @@ export func zero(code as string) {
  * @param code {string} a code such as `"EUR"`
  * @return {bool} whether the deck knows it
  */
-export func isCurrency(code as string) {
+export func isCurrency(code as string) as bool {
     return maps.has(iso.DIGITS, $code);
 }
 
@@ -200,7 +200,7 @@ export func isCurrency(code as string) {
  * @return {int} 0 for JPY, 2 for EUR, 3 for KWD
  * @throws {Error} on an unknown currency
  */
-export func digits(code as string) {
+export func digits(code as string) as int {
     return placesOf($code);
 }
 
@@ -209,7 +209,7 @@ export func digits(code as string) {
  *
  * @return {list of string} the codes
  */
-export func currencies() {
+export func currencies() as list of string {
     return lists.sort(maps.keys(iso.DIGITS));
 }
 
@@ -218,7 +218,7 @@ export func currencies() {
  *
  * @return {string} a date such as `"2026-09-17"`
  */
-export func published() {
+export func published() as string {
     return iso.PUBLISHED;
 }
 
@@ -236,7 +236,7 @@ export func published() {
  *   money.parse("12.34", "EUR");   # Money{amount: 1234, currency: "EUR"}
  *   money.parse("1200", "JPY");    # Money{amount: 1200, currency: "JPY"}
  */
-export func parse(text as string, code as string) {
+export func parse(text as string, code as string) as Money {
     def places as int init placesOf($code);
     def value as decimal.Decimal init number($text, "amount");
     def scaled as decimal.Decimal init decimal.mul($value, decimal.pow(10, $places));
@@ -257,7 +257,7 @@ export func parse(text as string, code as string) {
  * @example
  *   money.format(money.fromMinor(500, "EUR"));   # "5.00"
  */
-export func format(m as Money) {
+export func format(m as Money) as string {
     return convert.toString(toDecimal($m));
 }
 
@@ -268,7 +268,7 @@ export func format(m as Money) {
  * @return {decimal.Decimal} the value
  * @throws {Error} on an unknown currency
  */
-export func toDecimal(m as Money) {
+export func toDecimal(m as Money) as decimal.Decimal {
     return decimal.mul($m.amount, unit(placesOf($m.currency)));
 }
 
@@ -283,11 +283,14 @@ export func toDecimal(m as Money) {
  * @example
  *   money.fromDecimal(decimal.from("12.345"), "EUR", "half-even");   # 12.34 EUR
  */
-export func fromDecimal(d as decimal.Decimal, code as string, mode as string) {
+export func fromDecimal(d as decimal.Decimal, code as string, mode as string) as Money {
     def places as int init placesOf($code);
     checkMode($mode);
     def scaled as decimal.Decimal init decimal.mul($d, decimal.pow(10, $places));
-    return Money{amount: units(decimal.round($scaled, 0, $mode)), currency: $code};
+    return Money{
+        amount: units(decimal.roundWith($scaled, 0, decimal.RoundOptions{mode: $mode})),
+        currency: $code
+    };
 }
 
 /**
@@ -298,7 +301,7 @@ export func fromDecimal(d as decimal.Decimal, code as string, mode as string) {
  * @return {Money} `a + b`
  * @throws {Error} on different currencies or past the `int` range
  */
-export func add(a as Money, b as Money) {
+export func add(a as Money, b as Money) as Money {
     checkSame($a, $b);
     return Money{amount: plus($a.amount, $b.amount), currency: $a.currency};
 }
@@ -311,7 +314,7 @@ export func add(a as Money, b as Money) {
  * @return {Money} `a - b`
  * @throws {Error} on different currencies or past the `int` range
  */
-export func subtract(a as Money, b as Money) {
+export func subtract(a as Money, b as Money) as Money {
     checkSame($a, $b);
     return Money{amount: units(decimal.sub($a.amount, $b.amount)), currency: $a.currency};
 }
@@ -324,7 +327,7 @@ export func subtract(a as Money, b as Money) {
  * @return {Money} the total
  * @throws {Error} on another currency in the list or past the `int` range
  */
-export func sum(ms as list of Money, code as string) {
+export func sum(ms as list of Money, code as string) as Money {
     placesOf($code);
     def total as decimal.Decimal init decimal.from(0);
     for (def m in $ms) {
@@ -343,7 +346,7 @@ export func sum(ms as list of Money, code as string) {
  * @return {Money} `-m`
  * @throws {Error} past the `int` range
  */
-export func negate(m as Money) {
+export func negate(m as Money) as Money {
     placesOf($m.currency);
     return Money{amount: units(decimal.neg($m.amount)), currency: $m.currency};
 }
@@ -355,7 +358,7 @@ export func negate(m as Money) {
  * @return {Money} `|m|`
  * @throws {Error} past the `int` range
  */
-export func absolute(m as Money) {
+export func absolute(m as Money) as Money {
     placesOf($m.currency);
     return Money{amount: units(decimal.abs($m.amount)), currency: $m.currency};
 }
@@ -372,11 +375,14 @@ export func absolute(m as Money) {
  * @example
  *   money.multiply(money.fromMinor(1999, "EUR"), "1.19", "half-up");   # 23.79 EUR
  */
-export func multiply(m as Money, factor as string, mode as string) {
+export func multiply(m as Money, factor as string, mode as string) as Money {
     placesOf($m.currency);
     checkMode($mode);
     def product as decimal.Decimal init decimal.mul($m.amount, number($factor, "factor"));
-    return Money{amount: units(decimal.round($product, 0, $mode)), currency: $m.currency};
+    return Money{
+        amount: units(decimal.roundWith($product, 0, decimal.RoundOptions{mode: $mode})),
+        currency: $m.currency
+    };
 }
 
 /**
@@ -391,14 +397,17 @@ export func multiply(m as Money, factor as string, mode as string) {
  * @example
  *   money.divide(money.fromMinor(1000, "EUR"), "3", "half-even");   # 3.33 EUR
  */
-export func divide(m as Money, divisor as string, mode as string) {
+export func divide(m as Money, divisor as string, mode as string) as Money {
     placesOf($m.currency);
     checkMode($mode);
     def by as decimal.Decimal init number($divisor, "divisor");
     if (decimal.sign($by) == 0) {
         fail("division by zero");
     }
-    return Money{amount: units(decimal.div($m.amount, $by, 0, $mode)), currency: $m.currency};
+    return Money{
+        amount: units(decimal.divRoundWith($m.amount, $by, 0, decimal.RoundOptions{mode: $mode})),
+        currency: $m.currency
+    };
 }
 
 # Pad a non-negative whole decimal with zeros to `width` digits, so that
@@ -422,7 +431,11 @@ func split(amount as int, code as string, weights as list of decimal.Decimal) {
     def indexWidth as int init len(convert.toString(len($weights)));
     for (def i as int init 0; $i < len($weights); $i = $i + 1) {
         def exact as decimal.Decimal init decimal.mul($whole, $weights[$i]);
-        def share as decimal.Decimal init decimal.div($exact, $total, 0, "down");
+        def share as decimal.Decimal init decimal.divRoundWith(
+            $exact,
+            $total,
+            0,
+            decimal.RoundOptions{mode: "down"});
         def rest as decimal.Decimal init decimal.sub($exact, decimal.mul($share, $total));
         $shares[] = $share;
         $given = decimal.add($given, $share);
@@ -472,7 +485,7 @@ func checkParts(n as int) {
  *   money.allocate(money.fromMinor(1000, "EUR"), ["1", "1", "1"]);   # 3.34, 3.33, 3.33
  *   money.allocate(money.fromMinor(5, "EUR"), ["70", "30"]);         # 0.04, 0.01
  */
-export func allocate(m as Money, ratios as list of string) {
+export func allocate(m as Money, ratios as list of string) as list of Money {
     placesOf($m.currency);
     checkParts(len($ratios));
     def values as list of decimal.Decimal init [];
@@ -515,7 +528,7 @@ export func allocate(m as Money, ratios as list of string) {
  * @example
  *   money.allocateTo(money.fromMinor(1000, "EUR"), 3);   # 3.34, 3.33, 3.33
  */
-export func allocateTo(m as Money, n as int) {
+export func allocateTo(m as Money, n as int) as list of Money {
     placesOf($m.currency);
     checkParts($n);
     def weights as list of decimal.Decimal init [];
@@ -541,7 +554,7 @@ export func allocateTo(m as Money, n as int) {
  * @example
  *   money.exchange(money.fromMinor(10000, "EUR"), "JPY", "162.345", "half-even");   # 16234 JPY
  */
-export func exchange(m as Money, code as string, rate as string, mode as string) {
+export func exchange(m as Money, code as string, rate as string, mode as string) as Money {
     def from as int init placesOf($m.currency);
     def into as int init placesOf($code);
     checkMode($mode);
@@ -555,7 +568,10 @@ export func exchange(m as Money, code as string, rate as string, mode as string)
     } else {
         $value = decimal.div($value, decimal.pow(10, $from - $into));
     }
-    return Money{amount: units(decimal.round($value, 0, $mode)), currency: $code};
+    return Money{
+        amount: units(decimal.roundWith($value, 0, decimal.RoundOptions{mode: $mode})),
+        currency: $code
+    };
 }
 
 /**
@@ -566,7 +582,7 @@ export func exchange(m as Money, code as string, rate as string, mode as string)
  * @return {int} -1, 0 or 1 as `a` is less than, equal to or greater than `b`
  * @throws {Error} on different currencies
  */
-export func compare(a as Money, b as Money) {
+export func compare(a as Money, b as Money) as int {
     checkSame($a, $b);
     if ($a.amount < $b.amount) {
         return -1;
@@ -585,7 +601,7 @@ export func compare(a as Money, b as Money) {
  * @return {bool} `a < b`
  * @throws {Error} on different currencies
  */
-export func lessThan(a as Money, b as Money) {
+export func lessThan(a as Money, b as Money) as bool {
     return compare($a, $b) < 0;
 }
 
@@ -597,7 +613,7 @@ export func lessThan(a as Money, b as Money) {
  * @return {bool} `a > b`
  * @throws {Error} on different currencies
  */
-export func greaterThan(a as Money, b as Money) {
+export func greaterThan(a as Money, b as Money) as bool {
     return compare($a, $b) > 0;
 }
 
@@ -608,7 +624,7 @@ export func greaterThan(a as Money, b as Money) {
  * @return {bool} `m == 0`
  * @throws {Error} on an unknown currency
  */
-export func isZero(m as Money) {
+export func isZero(m as Money) as bool {
     placesOf($m.currency);
     return $m.amount == 0;
 }
@@ -620,7 +636,7 @@ export func isZero(m as Money) {
  * @return {bool} `m < 0`
  * @throws {Error} on an unknown currency
  */
-export func isNegative(m as Money) {
+export func isNegative(m as Money) as bool {
     placesOf($m.currency);
     return $m.amount < 0;
 }
@@ -632,7 +648,7 @@ export func isNegative(m as Money) {
  * @return {bool} `m > 0`
  * @throws {Error} on an unknown currency
  */
-export func isPositive(m as Money) {
+export func isPositive(m as Money) as bool {
     placesOf($m.currency);
     return $m.amount > 0;
 }
