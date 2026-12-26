@@ -1,6 +1,3 @@
-<!-- SPDX-License-Identifier: LGPL-3.0-only -->
-<!-- SPDX-FileCopyrightText: Copyright (C) 2026 mplx <mplx@jennifer-lang.dev> -->
-
 # @deckyard/money
 
 Currency amounts that are always exact: prices, invoices, payouts, ledgers.
@@ -24,7 +21,7 @@ A `Money` is two plain fields, `amount` and `currency`: 19.99 EUR is
 `Money{amount: 1999, currency: "EUR"}`. Store those two wherever the program
 keeps its data; `==` compares them. Factors, rates and ratios are decimal
 strings such as `"1.19"`; a `decimal.Decimal` becomes one with
-`decimal.toString`.
+`convert.toString`.
 
 ## Errors
 
@@ -48,7 +45,7 @@ anything but printable ASCII shown as `?`, so a message stays one short line.
 
 ## Requirements
 
-Jennifer 0.29.0 or newer, `jennifer` or `jennifer-tiny`. No capabilities.
+Jennifer 0.31.0 or newer, `jennifer` or `jennifer-tiny`. No capabilities.
 
 ## Trademarks
 

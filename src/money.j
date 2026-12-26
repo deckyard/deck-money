@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: LGPL-3.0-only
 # SPDX-FileCopyrightText: Copyright (C) 2026 mplx <mplx@jennifer-lang.dev>
-# pragma-jennifer-version: >=0.29.0
+# pragma-jennifer-version: >=0.31.0
 
 /**
  * Exact currency amounts.
@@ -288,7 +288,7 @@ export func fromDecimal(d as decimal.Decimal, code as string, mode as string) as
     checkMode($mode);
     def scaled as decimal.Decimal init decimal.mul($d, decimal.pow(10, $places));
     return Money{
-        amount: units(decimal.roundWith($scaled, 0, decimal.RoundOptions{mode: $mode})),
+        amount: units(decimal.round($scaled, 0, decimal.RoundOptions{mode: $mode})),
         currency: $code
     };
 }
@@ -380,7 +380,7 @@ export func multiply(m as Money, factor as string, mode as string) as Money {
     checkMode($mode);
     def product as decimal.Decimal init decimal.mul($m.amount, number($factor, "factor"));
     return Money{
-        amount: units(decimal.roundWith($product, 0, decimal.RoundOptions{mode: $mode})),
+        amount: units(decimal.round($product, 0, decimal.RoundOptions{mode: $mode})),
         currency: $m.currency
     };
 }
@@ -405,7 +405,7 @@ export func divide(m as Money, divisor as string, mode as string) as Money {
         fail("division by zero");
     }
     return Money{
-        amount: units(decimal.divRoundWith($m.amount, $by, 0, decimal.RoundOptions{mode: $mode})),
+        amount: units(decimal.divRound($m.amount, $by, 0, decimal.RoundOptions{mode: $mode})),
         currency: $m.currency
     };
 }
@@ -431,7 +431,7 @@ func split(amount as int, code as string, weights as list of decimal.Decimal) {
     def indexWidth as int init len(convert.toString(len($weights)));
     for (def i as int init 0; $i < len($weights); $i = $i + 1) {
         def exact as decimal.Decimal init decimal.mul($whole, $weights[$i]);
-        def share as decimal.Decimal init decimal.divRoundWith(
+        def share as decimal.Decimal init decimal.divRound(
             $exact,
             $total,
             0,
@@ -569,7 +569,7 @@ export func exchange(m as Money, code as string, rate as string, mode as string)
         $value = decimal.div($value, decimal.pow(10, $from - $into));
     }
     return Money{
-        amount: units(decimal.roundWith($value, 0, decimal.RoundOptions{mode: $mode})),
+        amount: units(decimal.round($value, 0, decimal.RoundOptions{mode: $mode})),
         currency: $code
     };
 }

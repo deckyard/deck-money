@@ -40,7 +40,7 @@ for (def part in money.allocate($gross, ["1", "1", "1"])) {
 
 ## Requirements
 
-Jennifer 0.29.0 or newer, `jennifer` or `jennifer-tiny`. No capabilities:
+Jennifer 0.31.0 or newer, `jennifer` or `jennifer-tiny`. No capabilities:
 the deck is pure computation.
 
 ## Development

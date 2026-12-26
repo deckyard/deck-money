@@ -1,6 +1,3 @@
-<!-- SPDX-License-Identifier: LGPL-3.0-only -->
-<!-- SPDX-FileCopyrightText: Copyright (C) 2026 mplx <mplx@jennifer-lang.dev> -->
-
 # Design
 
 ## Scope
@@ -49,7 +46,7 @@ Deliberately out of scope:
 - **No float touches an amount.** Factors, rates and ratios are decimal
   strings such as `"1.19"`, parsed exactly through `decimal`. A string rather
   than a `Decimal` parameter because Jennifer has no union parameter type and
-  a `Decimal` turns into exact text with `decimal.toString`. `toDecimal` and
+  a `Decimal` turns into exact text with `convert.toString`. `toDecimal` and
   `fromDecimal` bridge to the `decimal` library for callers who compute there.
 - **Rounding is always explicit.** `multiply`, `divide`, `exchange` and
   `fromDecimal` take a mode from `MODES`, the seven names the `decimal`
@@ -100,7 +97,7 @@ people.
 
 A reached cap is the generic kind `"limit"`, with the same `money: `
 prefix: a string longer than `MAX_TEXT` characters, or more than
-`MAX_PARTS` parts. Before 0.2.0 these were kind `"money"` too.
+`MAX_PARTS` parts.
 
 ## Security and limits
 
@@ -111,8 +108,8 @@ The deck treats every string a caller passes as possibly hostile:
   to work on.
 - An allocation has at most `MAX_PARTS` (100000) parts.
 - Error messages are bounded: a caller's string is cut to 20 characters plus
-  `...`, and anything outside printable ASCII is replaced by `?`. Before this
-  a 1 MB code made a 1 MB message, and control characters reached logs.
+  `...`, and anything outside printable ASCII is replaced by `?`, so a 1 MB
+  code cannot make a 1 MB message and control characters never reach logs.
 - The generator refuses a list with fewer than 100 currencies, a bad date, a
   malformed code or conflicting minor units, so a change of format at SIX
   cannot quietly empty or corrupt the table.
@@ -149,10 +146,8 @@ values are worked out by hand.
 ## Dependencies on the interpreter
 
 - The `decimal` system library (exact base-10 arithmetic and its seven
-  rounding modes), first shipped in 0.26.0, in both `jennifer` and
-  `jennifer-tiny`.
-- Floor `>=0.29.0` for both binaries: `decimal.roundWith`, `divRound` and
-  `divRoundWith` arrived in 0.29.0, replacing the trailing scale and mode
-  arguments 0.30.0 removes.
+  rounding modes), in both `jennifer` and `jennifer-tiny`.
+- Floor `>=0.31.0` for both binaries, for the options argument of
+  `decimal.round` and `decimal.divRound`, which carries the rounding mode.
 - The `$list[] = x` append in allocation loops: appending with `lists.push`
-  copied the list each time and made large allocations quadratic.
+  copies the list each time and makes large allocations quadratic.

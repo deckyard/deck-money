@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: LGPL-3.0-only
 # SPDX-FileCopyrightText: Copyright (C) 2026 mplx <mplx@jennifer-lang.dev>
-# pragma-jennifer-version: >=0.29.0
+# pragma-jennifer-version: >=0.31.0
 
 /**
  * White-box tests for the entry module: jennifer test src/money_test.j
@@ -252,7 +252,7 @@ func testMessagesAreBounded() {
 }
 
 func testAmountsMustHaveAKnownCurrency() {
-    # A zero-value or hand-built Money used to pass through arithmetic.
+    # A zero-value or hand-built Money does not pass through arithmetic.
     testing.assertEqual(failure(addZeroValues), "money: not a currency code: \"\"");
     testing.assertEqual(failure(negateMadeUp), "money: unknown currency: ZZZ");
     testing.assertEqual(failure(allocateMadeUp), "money: unknown currency: ZZZ");
@@ -468,8 +468,8 @@ func testAllocationNeverLosesAUnit() {
 }
 
 func testManyParts() {
-    # Appending with lists.push copied the list each time: 10000 parts took
-    # 69 s and MAX_PARTS would have taken hours. Now about 2 s.
+    # Appending with lists.push copies the list each time: 10000 parts took
+    # 69 s that way and MAX_PARTS would take hours. This takes about 2 s.
     def parts as list of Money init allocateTo(eur(123456789), MAX_PARTS);
     testing.assertEqual(len($parts), MAX_PARTS);
     testing.assertEqual(lists.first($parts).amount, 1235);
