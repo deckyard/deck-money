@@ -98,6 +98,38 @@ func addAcross() {
     add(eur(1), fromMinor(1, "USD"));
 }
 
+# A currency code of the caller's making, as a decoded request may carry.
+func hostile() {
+    return Money{amount: 1, currency: "X\n\u001b[31m" + strings.replicate("A", 100000)};
+}
+
+func addHostile() {
+    add(fromMinor(1, "EUR"), hostile());
+}
+
+func subtractHostile() {
+    subtract(fromMinor(1, "EUR"), hostile());
+}
+
+func compareHostile() {
+    compare(fromMinor(1, "EUR"), hostile());
+}
+
+func sumHostile() {
+    sum([fromMinor(1, "EUR"), hostile()], "EUR");
+}
+
+func addUnknown() {
+    add(fromMinor(1, "EUR"), Money{amount: 1, currency: "ZZZ"});
+}
+
+func testTheSecondCurrencyIsChecked() {
+    for (def f in [addHostile, subtractHostile, compareHostile, sumHostile]) {
+        testing.assertEqual(failure($f), "money: not a currency code: \"X??[31mAAAAAAAAAAAAA...\"");
+    }
+    testing.assertEqual(failure(addUnknown), "money: unknown currency: ZZZ");
+}
+
 func compareAcross() {
     lessThan(eur(1), fromMinor(1, "USD"));
 }

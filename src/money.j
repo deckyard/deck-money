@@ -122,6 +122,7 @@ func checkMode(mode as string) {
 func checkSame(a as Money, b as Money) {
     placesOf($a.currency);
     if ($a.currency != $b.currency) {
+        placesOf($b.currency);
         fail("different currencies: " + $a.currency + " and " + $b.currency);
     }
 }
@@ -332,6 +333,7 @@ export func sum(ms as list of Money, code as string) as Money {
     def total as decimal.Decimal init decimal.from(0);
     for (def m in $ms) {
         if ($m.currency != $code) {
+            placesOf($m.currency);
             fail("different currencies: " + $code + " and " + $m.currency);
         }
         $total = decimal.add($total, $m.amount);
